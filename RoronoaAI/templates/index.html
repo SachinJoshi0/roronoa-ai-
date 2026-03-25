@@ -1,0 +1,401 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Roronoa AI - Ice Edition</title>
+    <style>
+      :root {
+        --ice-blue: #a5d8ff;
+        --deep-frost: #182c3d;
+        --glacier-white: #e7f5ff;
+        --dark-abyss: #0b1116;
+        --glass: rgba(255, 255, 255, 0.05);
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+      body,
+      html {
+        margin: 0;
+        padding: 0;
+        height: 100%;
+        width: 100%;
+        background: var(--dark-abyss);
+        font-family: "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+        color: var(--glacier-white);
+        overflow: hidden;
+      }
+
+      #app-wrapper {
+        display: flex;
+        height: 100vh;
+        width: 100vw;
+      }
+
+      /* SIDEBAR SECTION */
+      #sidebar {
+        width: 320px;
+        background: var(--deep-frost);
+        border-right: 1px solid var(--ice-blue);
+        padding: 25px;
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+        overflow-y: auto;
+        box-shadow: 5px 0 15px rgba(0, 0, 0, 0.5);
+        z-index: 10;
+      }
+      #sidebar h2 {
+        color: var(--ice-blue);
+        font-size: 18px;
+        text-transform: uppercase;
+        margin-bottom: 20px;
+        border-bottom: 2px solid var(--ice-blue);
+        padding-bottom: 10px;
+        letter-spacing: 2px;
+      }
+      .sidebar-btn {
+        background: var(--glass);
+        border: 1px solid rgba(165, 216, 255, 0.2);
+        color: var(--glacier-white);
+        padding: 14px;
+        text-align: left;
+        border-radius: 8px;
+        cursor: pointer;
+        transition: 0.3s;
+        font-size: 14px;
+      }
+      .sidebar-btn:hover {
+        background: var(--ice-blue);
+        color: var(--dark-abyss);
+        font-weight: bold;
+        transform: translateX(5px);
+      }
+
+      /* CHAT SECTION */
+      #main-content {
+        flex: 1;
+        display: flex;
+        flex-direction: column;
+        background: var(--dark-abyss);
+      }
+      #chat-header {
+        background: rgba(24, 44, 61, 0.8);
+        padding: 20px;
+        border-bottom: 1px solid var(--ice-blue);
+        text-align: center;
+        color: var(--ice-blue);
+        font-weight: bold;
+        font-size: 22px;
+        letter-spacing: 4px;
+        backdrop-filter: blur(10px);
+        text-shadow: 0 0 10px var(--ice-blue);
+      }
+      #chat-box {
+        flex: 1;
+        overflow-y: auto;
+        padding: 30px;
+        display: flex;
+        flex-direction: column;
+        gap: 20px;
+        background: radial-gradient(circle at center, #1c2e3d 0%, #0b1116 100%);
+      }
+
+      /* MESSAGE BUBBLES */
+      .msg {
+        padding: 15px 22px;
+        border-radius: 18px;
+        max-width: 70%;
+        line-height: 1.5;
+        font-size: 16px;
+        animation: slideUp 0.3s ease;
+      }
+      .user {
+        align-self: flex-end;
+        background: var(--ice-blue);
+        color: var(--dark-abyss);
+        font-weight: bold;
+        border-bottom-right-radius: 4px;
+        box-shadow: 0 4px 15px rgba(165, 216, 255, 0.3);
+      }
+      .bot {
+        align-self: flex-start;
+        background: var(--glass);
+        color: var(--ice-blue);
+        border: 1px solid var(--ice-blue);
+        border-bottom-left-radius: 4px;
+        backdrop-filter: blur(5px);
+      }
+
+      /* INPUT AREA */
+      #input-container {
+        padding: 25px 40px;
+        background: var(--deep-frost);
+        border-top: 1px solid var(--ice-blue);
+        display: flex;
+        gap: 15px;
+      }
+      input {
+        flex: 1;
+        padding: 15px 25px;
+        border-radius: 30px;
+        border: 1px solid var(--ice-blue);
+        background: var(--dark-abyss);
+        color: var(--glacier-white);
+        outline: none;
+        font-size: 16px;
+      }
+      input:focus {
+        box-shadow: 0 0 15px var(--ice-blue);
+      }
+      button#send-btn {
+        background: var(--ice-blue);
+        color: var(--dark-abyss);
+        border: none;
+        padding: 10px 35px;
+        border-radius: 30px;
+        font-weight: bold;
+        cursor: pointer;
+        transition: 0.3s;
+        text-transform: uppercase;
+      }
+      button#send-btn:hover {
+        background: var(--glacier-white);
+        transform: scale(1.05);
+      }
+
+      /* SCROLLBAR */
+      #chat-box::-webkit-scrollbar {
+        width: 6px;
+      }
+      #chat-box::-webkit-scrollbar-thumb {
+        background: var(--ice-blue);
+        border-radius: 10px;
+      }
+
+      @keyframes slideUp {
+        from {
+          opacity: 0;
+          transform: translateY(10px);
+        }
+        to {
+          opacity: 1;
+          transform: translateY(0);
+        }
+      }
+      /* TYPING ANIMATION STYLES */
+      .typing-dots {
+        display: flex;
+        gap: 4px;
+        padding: 5px 0;
+      }
+
+      .dot {
+        width: 8px;
+        height: 8px;
+        background: var(--ice-blue);
+        border-radius: 50%;
+        animation: bounce 1.4s infinite ease-in-out both;
+      }
+
+      .dot:nth-child(1) {
+        animation-delay: -0.32s;
+      }
+      .dot:nth-child(2) {
+        animation-delay: -0.16s;
+      }
+
+      @keyframes bounce {
+        0%,
+        80%,
+        100% {
+          transform: scale(0);
+        }
+        40% {
+          transform: scale(1);
+        }
+      }
+      /* SIDEBAR UPDATES */
+      #sidebar {
+        width: 320px;
+        background: var(--deep-frost);
+        border-right: 1px solid var(--ice-blue);
+        padding: 20px;
+        display: flex;
+        flex-direction: column;
+        overflow-y: auto;
+        box-shadow: 5px 0 15px rgba(0, 0, 0, 0.5);
+      }
+
+      .instruction-note {
+        margin-bottom: 25px; /* Space after the tip */
+        padding: 15px;
+        background: rgba(165, 216, 255, 0.1);
+        border-radius: 8px;
+        font-size: 13px;
+        border-left: 3px solid var(--ice-blue);
+        line-height: 1.6;
+      }
+
+      .instruction-note p {
+        margin: 5px 0;
+      }
+
+      .guide-section {
+        margin-bottom: 20px;
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+      }
+
+      .guide-title {
+        color: var(--ice-blue);
+        font-size: 12px;
+        font-weight: bold;
+        text-transform: uppercase;
+        letter-spacing: 1px;
+        margin-bottom: 5px;
+        opacity: 0.8;
+      }
+    </style>
+  </head>
+  <body>
+    <div id="app-wrapper">
+      <div id="sidebar">
+        <div class="instruction-note">
+          <p>⚔️ <strong>Zoro's Training Manual</strong></p>
+          <p>
+            To consult the archives, ask me <em>"Who is [Name]"</em> or
+            <em>"What is [Concept]"</em>.
+          </p>
+          <p>
+            💡 <strong>Note:</strong> I can handle typos like
+            <em>"Zorro"</em> or <em>"Luffy"</em>!
+          </p>
+        </div>
+
+        <h2>⚔️ Combat Manual</h2>
+
+        <div class="guide-section">
+          <p class="guide-title">Grand Line (One Piece)</p>
+          <button class="sidebar-btn" onclick="quickAsk('Who is Luffy?')">
+            Luffy & Crew
+          </button>
+          <button class="sidebar-btn" onclick="quickAsk('What is Gear 5?')">
+            Powers & Haki
+          </button>
+          <button class="sidebar-btn" onclick="quickAsk('What is Enma?')">
+            Swords & Lore
+          </button>
+        </div>
+
+        <div class="guide-section">
+          <p class="guide-title">Hidden Leaf (Naruto)</p>
+          <button class="sidebar-btn" onclick="quickAsk('Who is Itachi?')">
+            Shinobi Legends
+          </button>
+          <button class="sidebar-btn" onclick="quickAsk('What is Sharingan?')">
+            Jutsu & Eyes
+          </button>
+        </div>
+
+        <div class="guide-section">
+          <p class="guide-title">Z-Warriors (DBZ)</p>
+          <button class="sidebar-btn" onclick="quickAsk('Who is Vegeta?')">
+            Saiyan Pride
+          </button>
+          <button
+            class="sidebar-btn"
+            onclick="quickAsk('What is Ultra Instinct?')"
+          >
+            Godly Power
+          </button>
+        </div>
+
+        <div class="guide-section">
+          <p class="guide-title">Other Realms</p>
+          <button class="sidebar-btn" onclick="quickAsk('Who is Gojo?')">
+            Jujutsu Kaisen
+          </button>
+          <button class="sidebar-btn" onclick="quickAsk('Who is Tanjiro?')">
+            Demon Slayer
+          </button>
+          <button class="sidebar-btn" onclick="quickAsk('Who is Eren?')">
+            Attack on Titan
+          </button>
+        </div>
+      </div>
+
+      <div id="main-content">
+        <div id="chat-header">RORONOA AI </div>
+        <div id="chat-box" id="chat-box">
+          <div class="msg bot">
+            Roronoa: It's cold out here. State your business.
+          </div>
+        </div>
+        <div id="input-container">
+          <input
+            type="text"
+            id="user-input"
+            placeholder="Consult the swordsman..."
+            onkeypress="if (event.key === 'Enter') sendMessage();"
+          />
+          <button id="send-btn" onclick="sendMessage()">SEND</button>
+        </div>
+      </div>
+    </div>
+
+    <script>
+      const input = document.getElementById("user-input");
+      const chatBox = document.getElementById("chat-box");
+
+      function quickAsk(text) {
+        input.value = text;
+        sendMessage();
+      }
+
+      async function sendMessage() {
+        const message = input.value.trim();
+        if (!message) return;
+
+        // Display User Message
+        chatBox.innerHTML += `<div class="msg user">${message}</div>`;
+        input.value = "";
+        chatBox.scrollTop = chatBox.scrollHeight;
+
+        // Create a unique ID for the bot's response bubble
+        const tid = "t-" + Date.now();
+
+        // Inject the Bot bubble with the Typing Animation
+        chatBox.innerHTML += `
+        <div class="msg bot" id="${tid}">
+            <div class="typing-dots">
+                <div class="dot"></div>
+                <div class="dot"></div>
+                <div class="dot"></div>
+            </div>
+        </div>`;
+        chatBox.scrollTop = chatBox.scrollHeight;
+
+        try {
+          const response = await fetch("/chat", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ message: message }),
+          });
+          const data = await response.json();
+
+          // Replace the typing dots with the actual text
+          const botBubble = document.getElementById(tid);
+          botBubble.innerHTML = "Roronoa: " + data.reply;
+        } catch (e) {
+          document.getElementById(tid).innerText =
+            "Roronoa: The frost has cut the connection.";
+        }
+        chatBox.scrollTop = chatBox.scrollHeight;
+      }
+    </script>
+  </body>
+</html>
